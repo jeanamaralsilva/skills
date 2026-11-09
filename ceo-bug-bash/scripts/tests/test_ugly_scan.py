@@ -26,3 +26,26 @@ def test_zero_files_scanned_is_an_error_not_clean(tmp_path):
     result = run(str(tmp_path))
     assert result.returncode == 2
     assert "nenhum arquivo" in result.stderr and "0 pistas" not in result.stdout
+
+
+def test_form_in_plain_scrollview_is_flagged_and_keyboard_aware_is_not(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Edit.tsx").write_text(
+        "<ScrollView>\n  <TextInput value={bio} onChangeText={setBio} />\n</ScrollView>\n")
+    (tmp_path / "src" / "Ok.tsx").write_text(
+        "<KeyboardAwareScrollView bottomOffset={24}>\n  <TextInput value={v} />\n</KeyboardAwareScrollView>\n")
+    result = run(str(tmp_path))
+    assert "keyboard-covers-field" in result.stdout
+    assert "src/Edit.tsx" in result.stdout and "src/Ok.tsx" not in result.stdout
+
+
+def test_fake_input_and_plus_that_adds_blank_row(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Courses.tsx").write_text(
+        '<TextInput\n  placeholder="Novo curso..."\n  editable={false}\n  style={s.input}\n/>\n'
+        '<TouchableOpacity onPress={() => appendCourse({ value: "" })} />\n')
+    (tmp_path / "src" / "Locked.tsx").write_text(
+        '<TextInput value={email} editable={false} placeholder="E-mail" />\n')
+    result = run(str(tmp_path))
+    assert "fake-input" in result.stdout and "src/Locked.tsx" not in result.stdout
+    assert "append-empty-row" in result.stdout and "src/Courses.tsx:6" in result.stdout

@@ -60,7 +60,12 @@ release. Without versioning you'll corrupt or wipe a real teacher's data.
 - **Wrong**: assuming iOS behavior holds on Android; testing only on the Simulator
   / your own device.
 - **Fix**: `Platform.select` where behavior differs; test on real iOS and Android,
-  including a low-end Android. Mind safe-area insets and keyboard behavior.
+  including a low-end Android. Mind safe-area insets and keyboard behavior: a
+  form in a plain `ScrollView` lets the keyboard cover the lower fields and the
+  Save button on small iPhones; use `KeyboardAwareScrollView` (or
+  `automaticallyAdjustKeyboardInsets`). A `TextInput editable={false}` styled as
+  a field, or a "+" that appends an empty row, reads as a broken input: make the
+  "new item" field real and let "+"/Enter add what was typed.
 
 ### 8. Expo/EAS & native-module pitfalls
 - **Wrong**: adding a library that needs native code and expecting it to work in

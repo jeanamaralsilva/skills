@@ -39,6 +39,8 @@ RULES = [
      re.compile(r"format\([\"'][^\"']*(MM/DD|hh:mm\s*A|h:mm\s*a)[^\"']*[\"']\)")),
     ("decimal-point-unit", "baixa", "Número com ponto antes de unidade ('1.2km')",
      re.compile(r"toFixed\(1\)\}\s*(km|kg|m)\b")),
+    ("append-empty-row", "media", "'+' que cria linha vazia em vez de adicionar o que foi digitado",
+     re.compile(r"\bappend\w*\(\s*\{\s*\w+:\s*[\"']{2}\s*\}\s*\)")),
     ("case-sensitive-error-map", "media", "Mapa de erro do servidor com chave em inglês: compare sem maiúsculas",
      re.compile(r"[\"'](Not found|Internal server error|Unauthorized|Bad request)[\"']\s*:")),
 ]
@@ -52,7 +54,30 @@ FILE_RULES = [
     ("sheet-footer-transparent", "media",
      "TrueSheet com footer: confira com teclado aberto se o rodapé tem fundo e não cobre campos",
      lambda text: "<TrueSheet" in text and re.search(r"\bfooter=\{", text) and "TextInput" in text or ("<TrueSheet" in text and re.search(r"\bfooter=\{", text) and "<Input" in text)),
+    ("keyboard-covers-field", "media",
+     "ScrollView com campo e sem tratar o teclado: no iPhone pequeno o teclado cobre o campo de baixo e o Salvar",
+     lambda text: keyboard_can_cover_field(text)),
+    ("fake-input", "alta",
+     "Campo que não aceita toque (editable={false} com placeholder e sem value): parece input e não digita",
+     lambda text: has_fake_input(text)),
 ]
+
+
+KEYBOARD_HANDLING = re.compile(
+    r"KeyboardAwareScrollView|KeyboardAvoidingView|automaticallyAdjustKeyboardInsets|BottomSheetScrollView|<TrueSheet")
+TEXT_FIELD = re.compile(r"<(TextInput|Input|PhoneInput|CurrencyInput)\b")
+TEXT_INPUT_TAG = re.compile(r"<TextInput\b(?:(?!/>).)*?/>", re.S)
+
+
+def keyboard_can_cover_field(text):
+    """ScrollView comum com campo de texto e nada tratando o teclado no arquivo."""
+    return bool(re.search(r"<ScrollView\b", text) and TEXT_FIELD.search(text) and not KEYBOARD_HANDLING.search(text))
+
+
+def has_fake_input(text):
+    """TextInput travado, com placeholder e sem valor: parece campo e não aceita toque."""
+    return any("editable={false}" in tag and "placeholder" in tag and not re.search(r"\bvalue=", tag)
+               for tag in TEXT_INPUT_TAG.findall(text))
 
 
 def source_files(root: Path):
