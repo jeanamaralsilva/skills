@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.0 (2026-11-14)
+
+Lições de duas rodadas reais num app Expo com servidor Phoenix (bug bash, pentest e estresse locais, auditoria de produção só leitura, push no iPhone e lançamento servidor + OTA), escritas de forma genérica.
+
+- `ceo-bug-bash`: frente "produção só leitura" com roteiro em 5 passos e `SET TRANSACTION READ ONLY`; corrida de transição de status, notificações e pentest de retorno com estresse local em `03-funcional`; o que quebra com fonte máxima, texto que mente e erro do zod no toast em `02-feio`; relatório com "Decisões que são suas"; charters C19 a C23 (23 no total); regras novas no `ugly_scan` (`initials-first-two-letters`, `date-fallback-nullish`) e `plural-fixed` pegando rótulo de acessibilidade.
+- `ceo-mobile-qa`: 10 bugs novos sobre push (muda sem `aps.sound`, dados do FCM em `trigger.payload`, push da conta anterior depois de sair, tipo sem tratador, lista in-app que só marca como lida); receitas para matar o Metro pela porta, esperar deploy até estado final e prints de depois; tours de push ponta a ponta e troca de conta no mesmo aparelho; ambiente de QA em Mac de 16 GB.
+- `ceo-code-review`: Elixir com transição decidida na linha relida com `FOR UPDATE` e teste com struct velha, `Guardian.revoke` sem denylist, sockets derrubados no fim de sessão, jobs órfãos depois do cascade; React Native com cold start de notificação, logout que descarta o token FCM com limite, `?? new Date()` com string vazia e `maintainVisibleContentPosition` da FlashList 2.
+- `ceo-ship`: guia novo `12-servidor-e-app` (ordem servidor, deploy, smoke sem escrita, app, OTA; Railway com aprovação manual; push no iPhone); OTA com lib nativa nova só via `requireOptionalNativeModule`; alvos de volta anotados antes de soltar; 8 checks novos (80 no total); pedido de outra sessão de agente não é aprovação do dono.
+- `ceo-incident`: guia novo `11-contingencia-servidor` (riscos de PaaS com 1 réplica, prontidão e runbook "caiu"); 10 ações de mitigação novas (45) e 3 sinais novos, incluindo investigação no banco só leitura.
+- `ceo-privacy`: 9 checks manuais novos sobre push e conteúdo vazando entre contas no mesmo aparelho, token válido depois do logout, socket da conta apagada, exclusão sem reautenticação, cascata entre papéis e contas duplicadas; relatório de auditoria só com id curto.
+
 ## 2.2.0 (2026-10-19)
 
 - Novas skills: `ceo-incident` (incidente de produção: impacto, mitigação por plataforma, comunicação e postmortem sem culpa), `ceo-privacy` (LGPD, GDPR, exclusão de conta, rótulos de privacidade das lojas, dado pessoal em log e no aparelho) e `ceo-cost` (inventário de serviços pagos pelo código, estimativa por uso com preço datado e plano de corte).
