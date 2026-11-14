@@ -31,7 +31,7 @@ python3 scripts/preflight.py . --config /tmp/app-config.json
 
 Cobre: versão e build (VER), perfis EAS (EAS), runtimeVersion e OTA (OTA), identificadores, criptografia, textos de permissão, privacy manifest no nativo, login social, iPad, localização em segundo plano (IOS), target API, SDK do Expo e permissões sensíveis do Android (AND), sinal de exclusão de conta (ACC01) e de política de privacidade (PRV01).
 
-Não cobre (checagem manual, `auto=manual` no CSV): conta demo, App Privacy, Data safety, screenshots, notas, contas e trilhas, prazos das lojas. Liste as que se aplicam ao pedido, não as 38.
+Não cobre (checagem manual, `auto=manual` no CSV): conta demo, App Privacy, Data safety, screenshots, notas, contas e trilhas, prazos das lojas. Liste as que se aplicam ao pedido, não as 46.
 
 ## Textos de permissão padrão
 

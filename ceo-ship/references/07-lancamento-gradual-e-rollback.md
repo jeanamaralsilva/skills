@@ -30,7 +30,7 @@ Não existe "desfazer" igual nas duas lojas. Planeje a volta antes de soltar.
 
 ## Plano padrão para o CEO
 
-1. Build com o mesmo commit testado (fingerprint igual ao do build testado).
+1. Build com o mesmo commit testado (fingerprint igual ao do build testado). Antes de soltar, anote os alvos de volta: deploy atual do servidor e grupo do update atual (`eas update:list`). Com servidor junto: `references/12-servidor-e-app.md`.
 2. iOS com phased release ligado; Android em 10% a 20%.
 3. Olhe crash e avaliações por 24 a 48 h (Crashlytics, Sentry ou o painel da loja).
 4. Sem regressão, suba. Com regressão: pause/halt, corrija, nova versão.
