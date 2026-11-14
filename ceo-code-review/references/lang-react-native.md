@@ -2,7 +2,7 @@
 
 All the React hook rules in `lang-react.md` apply here - read that first. This
 page adds the React Native/Expo-specific traps, weighted toward what matters for a
-scheduling app like Calendary: lists, dates/timezones, and the move from in-memory
+scheduling app: lists, dates/timezones, and the move from in-memory
 data to expo-sqlite.
 
 ### 1. Date & timezone bugs  *(the classic scheduling-app footgun)*
@@ -76,11 +76,92 @@ release. Without versioning you'll corrupt or wipe a real teacher's data.
   plugin changes. Pin SDK/library versions and verify they exist (don't trust a
   hallucinated package name).
 
+## Push notifications, forms and lists (field lessons)
+
+### 9. Push data read only from `content.data`
+- **Wrong**: with expo-notifications, a push sent straight through FCM/APNs (not
+  the Expo push service) can arrive on iOS with empty `content.data`; the custom
+  keys sit in `request.trigger.payload` (iOS) or `trigger.remoteMessage.data`
+  (Android). Code that reads only `content.data` sends every tap to the default
+  screen.
+- **Fix**: read the data through one helper used by every handler.
+  ```ts
+  function pushData(n: Notifications.Notification): Record<string, unknown> {
+    const { content, trigger } = n.request;
+    if (content.data?.type) return content.data;
+    if (trigger?.type === 'push') return (trigger.payload ?? trigger.remoteMessage?.data ?? {}) as Record<string, unknown>;
+    return content.data ?? {};
+  }
+  ```
+  Docs: https://docs.expo.dev/versions/latest/sdk/notifications/
+  (`PushNotificationTrigger`: `payload` on iOS, `remoteMessage` on Android).
+
+### 10. Tap with the app killed gets lost
+- **Wrong**: `addNotificationResponseReceivedListener` is mounted after login and
+  the profile fetch; on a cold start the tap already happened and nobody hears it.
+- **Fix**: when the user becomes available, read
+  `getLastNotificationResponseAsync()` (or the `useLastNotificationResponse`
+  hook), dedupe by `request.identifier`, route, then
+  `clearLastNotificationResponseAsync()`. Route the in-app notification list
+  through the same destination function as the push.
+
+### 11. Logout leaves the device subscribed
+- **Wrong**: logout clears local auth only. The server keeps the push token, the
+  FCM token stays valid, and the notification center keeps the old account's
+  items; the next account taps one and opens the previous account's content.
+- **Fix**: (1) remove the token on the server with a short time limit,
+  (2) delete the FCM token (`messaging().deleteToken()`) with its own limit, even
+  when step 1 failed, (3) `dismissAllNotificationsAsync()` and clear the last
+  response. Each native or network call gets a `Promise.race` timeout so logout
+  stays instant.
+  ```ts
+  const withTimeout = <T,>(p: Promise<T>, ms = 3000) =>
+    Promise.race([p, new Promise<void>((resolve) => setTimeout(resolve, ms))]);
+  await withTimeout(api.removePushToken(token)).catch(() => {});
+  await withTimeout(messaging().deleteToken()).catch(() => {});
+  ```
+
+### 12. New notification type with no handler in the app
+- **Wrong**: the server starts sending a new type; the badge goes up but no cache
+  is invalidated and taps fall to the default route, so the screen stays stale
+  until pull to refresh.
+- **Fix**: for every new type on the server, check the app has a cache handler
+  (push received in foreground, tap, socket event) and a tap route. Types with no
+  screen of their own only mark as read.
+
+### 13. `value ?? new Date()` with an empty string
+- **Wrong**: a form starts a date field as `""`; `""` is not nullish, so the
+  fallback never runs and the picker opens on an invalid date. Picking only the
+  day then keeps the current clock time (records saved at the minute they were
+  created, late at night, are the tell in production data).
+- **Fix**: `value ? new Date(value) : defaultDate()`, where the default sets a
+  sensible time (the same one the other create flow uses). Grep for `?? new Date`
+  next to form state that can hold `""`.
+
+### 14. FlashList v2 keeps position by default
+- **Wrong**: `maintainVisibleContentPosition` is on by default in FlashList v2. A
+  screen that stays mounted (hidden tab) and receives an item at the top keeps the
+  old position, so the new item hides above the viewport or under the header.
+- **Fix**: `maintainVisibleContentPosition={{ disabled: true }}` on lists that
+  grow at the top (notifications, feed), unless keeping position is the point
+  (chat). Docs: https://shopify.github.io/flash-list/docs/usage/
+  ("enabled by default to reduce visible glitches").
+
+### 15. Schema validation errors in a toast
+- **Wrong**: `toast.error(err.message)` where `err` can be a zod error from
+  parsing the response; the user sees "Expected string, received null".
+- **Fix**: show `err.message` only for the API error type the client already
+  translates; anything else gets a friendly message and goes to logs. Before
+  flagging every `toast.error(err.message)`, check whether the API client
+  already translates errors: then it is a false positive.
+
 ## How to review RN/Expo here
 First apply the React review (hooks, effects, keys, memoization). Then: hunt for
 `Date` handling (is it a calendar date or an instant? tested off-zone and across
 DST?); check lists are virtualized with cheap, memoized rows; confirm SQLite uses
-parameterized queries, a versioned migration path, and a single provider. Record
+parameterized queries, a versioned migration path, and a single provider. For
+push, check where the tap data is read, cold start, logout cleanup and a handler
+for every notification type the server sends. Record
 the date/timezone convention and the schema-migration approach in cortex - those
 are exactly the decisions a future edit (or another agent) must not silently break.
 

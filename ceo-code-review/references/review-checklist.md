@@ -35,6 +35,10 @@ that bury a security hole next to a nit are how real defects slip through.
 - **Nice-to-have** - style and naming preferences outside an agreed standard.
   Mark these clearly as optional; phrase as questions, not commands.
 
+Before reporting, read the called function: a suspected crash or missing case is
+often handled one level down. Label each finding "confirmed by reading" or
+"suspicion".
+
 ## The eight pillars
 Distilled from Google/Microsoft/AWS/OWASP review practice. Use it as a sweep,
 not a recitation - skip what doesn't apply.
@@ -45,6 +49,9 @@ not a recitation - skip what doesn't apply.
   duplicate keys, concurrent callers, partial failure.
 - Off-by-one, boundary conditions, integer/float overflow, timezone/locale.
 - Are invariants preserved? Did the change weaken a guarantee elsewhere relies on?
+- State changes decided from a value read earlier (start of the request, a
+  struct passed in) race with a concurrent writer: re-read under a lock and
+  decide again on the fresh value.
 - Did a range replacement delete code it was not asked to touch? Compare the
   list of functions/exports before and after, and run the main flow in the
   browser or app before shipping (see ai-failure-modes #10).
@@ -55,6 +62,9 @@ not a recitation - skip what doesn't apply.
 - Null checks, early returns, and guard clauses present on risky inputs?
 - Are external calls (network, disk, DB) wrapped with timeouts and sane failure
   behavior? What happens on partial write / retry?
+- A native or network side effect inside a flow that must feel instant (logout,
+  navigation, closing a screen) needs its own short timeout, and the rest of the
+  flow continues when it fails.
 - No bare `console.log` / `print` / debugger statements left behind.
 
 ### 3. Security  *(amplified, not unique, in AI code)*
@@ -62,6 +72,9 @@ not a recitation - skip what doesn't apply.
 - AuthN/AuthZ: is every privileged action checked? Watch for **insecure direct
   object references** (acting on an id without verifying ownership).
 - Secrets in code or logs? Credentials hardcoded? (Never store these in cortex.)
+- Ending a session (logout, logout everywhere, account deletion, forced logout)
+  must invalidate every credential and live channel: access token, refresh
+  token, push token, open sockets. Prove it by reusing the old ones.
 - Unsafe deserialization, SSRF, weak/!default crypto, improper password handling.
 - Input validated and output encoded at trust boundaries.
 
@@ -98,6 +111,8 @@ not a recitation - skip what doesn't apply.
 - Do they test behavior through public interfaces, not implementation details?
 - Would they actually fail if the behavior broke? (A test that always passes is
   worse than no test - it gives false confidence.)
+- For a race, prefer a deterministic test (stale input, row changed underneath)
+  over threads and sleeps.
 
 ### 8. Consistency with local conventions  *(AI's #1 readability failure)*
 AI code "looks consistent but violates *local* patterns." Before approving:

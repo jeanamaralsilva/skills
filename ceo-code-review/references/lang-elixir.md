@@ -156,6 +156,9 @@ verify, not a source of truth.
   shouldn't (privilege escalation).
 - **Fix**: cast only user-settable fields; set sensitive fields server-side. This
   is the Elixir form of the mass-assignment anti-pattern.
+- **Per role**: one shared profile changeset lets role B write fields that only
+  role A owns (professional license, location). Pick the cast list by role and
+  test a PATCH from the wrong role on every review round.
 
 ### 18. SQL injection via raw queries / interpolation
 - **Wrong**: interpolating input into `Ecto.Adapters.SQL.query!`/`fragment`
@@ -175,6 +178,94 @@ verify, not a source of truth.
   in `render`.
 - **Fix**: keep callbacks fast (offload to `Task`/`start_async`); assign only
   what the view needs (streams for big collections); preload before assigning.
+
+## Races, sessions and background work (field lessons)
+
+### 21. Status transition decided from a stale struct
+- **Wrong**: the action reads the row at the start of the request and decides
+  from that struct (`if order.status == :open, do: cancel`). Two opposite actions
+  at once ("reopen" and "complete") both pass the check; the last write wins and
+  leaves an impossible state (status `:open` with `completed_at` set), or a side
+  record (activity log, credit) is written twice.
+- **Fix**: inside the transaction, re-read the row with `lock: "FOR UPDATE"`,
+  decide again from the fresh row, and when the incoming struct was stale, return
+  what the current state implies (noop or `{:error, :invalid_transition}`).
+  Take locks in the context's canonical order to avoid deadlocks.
+  ```elixir
+  def cancel(%Order{id: id}) do
+    Repo.transaction(fn ->
+      order = Repo.one!(from o in Order, where: o.id == ^id, lock: "FOR UPDATE")
+      case order.status do
+        :open -> order |> change(status: :cancelled) |> Repo.update!()
+        :cancelled -> order
+        _ -> Repo.rollback(:invalid_transition)
+      end
+    end)
+  end
+  ```
+- **Test it without threads**: keep the struct, change the row underneath, call
+  with the old struct, assert the database did not regress. See it fail without
+  the fix first.
+  ```elixir
+  order = insert(:order, status: :open)
+  Repo.update_all(from(o in Order, where: o.id == ^order.id), set: [status: :done])
+  assert {:error, :invalid_transition} = Orders.cancel(order)
+  assert Repo.get!(Order, order.id).status == :done
+  ```
+
+### 22. `Guardian.revoke` alone does not kill a JWT
+- **Wrong**: logout calls `Guardian.revoke(token)` and the review assumes the
+  access token is dead. Without a tracking store, revoke only runs the token
+  module and the `on_revoke` callback; a stateless JWT stays valid until `exp`
+  and still opens sockets, edits the profile or deletes the account.
+- **Fix**: decide explicitly: GuardianDB (or another denylist) wired into
+  `after_encode_and_sign`, `on_verify` and `on_revoke`; a session id claim
+  checked against the database; or a short `exp` accepted as a documented risk.
+  Test: call an authenticated endpoint with the old access token after logout.
+  Docs: https://guardian.hexdocs.pm/Guardian.html (revoke/3: "entirely dependent
+  on the token module and callbacks") and https://github.com/ueberauth/guardian_db.
+
+### 23. Ending a session must drop open sockets
+- **Wrong**: logout from all devices, account deletion or a forced logout by an
+  admin clears tokens but leaves the user's WebSockets connected; they keep
+  receiving events, even for a deleted account.
+- **Fix**: give the socket an `id/1` (`"users_socket:#{user_id}"`) and broadcast
+  `"disconnect"` to it on every session-ending path.
+  ```elixir
+  MyAppWeb.Endpoint.broadcast("users_socket:#{user.id}", "disconnect", %{})
+  ```
+  Test: subscribe to the topic, run the action, then
+  `assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}`.
+  Docs: https://phoenix.hexdocs.pm/Phoenix.Socket.html (callback `id/1`).
+
+### 24. Admin LiveView events without a role recheck
+- **Wrong**: only `on_mount` checks the admin role; `handle_event` trusts the
+  socket. A session demoted mid-flight, or a crafted event, still runs the action.
+- **Fix**: recheck the role (or call a context function that authorizes) inside
+  each `handle_event` that mutates data (Iron Law 11). When there is no admin
+  session to test with, confirm it by reading the code and say so.
+
+### 25. Oban jobs survive cascade deletes
+- **Wrong**: account deletion removes rows by `ON DELETE CASCADE`, but scheduled
+  jobs (reminders) still carry the deleted id in their args. They run later and
+  do nothing, or crash and retry.
+- **Fix**: cancel them in the deletion path (`Oban.cancel_all_jobs/1` with a
+  query on worker and args), and make the worker treat a missing row as done
+  (`:ok` or `{:cancel, :not_found}`), never as a retryable error.
+
+### 26. Backfill worker without a scope filter
+- **Wrong**: a recurring backfill selects every user instead of the role that
+  needs the field (generates a code meant for role A for role B too) and runs
+  every few minutes forever.
+- **Fix**: filter by role in the query, stop scheduling once nothing is left,
+  and check whether lookups by that field also filter by role. If they do, the
+  extra rows are waste, not a security hole: rate it accordingly.
+
+### 27. Read the callee before flagging a match
+- **Not a bug**: `{:ok, _} = do_thing()` where `do_thing/1` always returns
+  `{:ok, _}` cannot raise `MatchError`. Read the called function before
+  reporting a crash risk, and label each finding "confirmed by reading" or
+  "suspicion".
 
 ## Toolchain (let the tools catch the mechanical errors)
 - `mix compile --warnings-as-errors` - undefined functions, unused vars, many
@@ -196,7 +287,9 @@ crashing only on the unexpected? Sweep clause ordering, `%{}`/map matching,
 `==`/`===`, charlist/string and keyword/map mix-ups, and `String.to_atom` on
 input. For OTP, look for single-GenServer bottlenecks and blocking callbacks. For
 Ecto/Phoenix, hunt N+1 preloads, missing `cast_assoc`, permissive casts, raw-SQL
-interpolation, and heavy LiveView callbacks. Record the project's idioms and
+interpolation, and heavy LiveView callbacks. On state changes and sessions, check
+the decision is made on a locked fresh row, logout really invalidates the access
+token and drops sockets, and deletions cancel the jobs that point at them. Record the project's idioms and
 version-specific conventions (Phoenix/LiveView version, error-handling style) in
 cortex - in a low-resource language for LLMs, captured conventions are what keep a
 later edit from drifting back to non-idiomatic or deprecated code.
