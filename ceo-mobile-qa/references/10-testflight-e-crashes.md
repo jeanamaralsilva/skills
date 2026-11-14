@@ -54,13 +54,15 @@ Requisitos: cabo ou Wi-Fi pareado (`xcrun devicectl list devices`), Developer Mo
 - **Logs:** Console.app filtrando pelo processo; ou `idevicesyslog` (libimobiledevice).
 - **Automação:** agent-device com as variáveis de assinatura (`04-maestro-e-agentes.md`). Maestro **não** roda em iPhone físico (PR de suporte fechado sem merge; workaround não oficial `devicelab-dev/maestro-ios-device`). Appium XCUITest roda, com WebDriverAgent assinado.
 - **Rede:** Ajustes > Desenvolvedor > Network Link Conditioner (aparece com Developer Mode) para 3G, Edge, 100% loss no próprio aparelho: é o único jeito de testar modo avião e rede móvel de verdade.
-- **Push real:** só aqui ou no TestFlight. `expo-notifications` com token APNs do dev build.
+- **Push real:** só aqui ou no TestFlight. `expo-notifications` com token APNs do dev build. Roteiro: tours TR27 (cada tipo aberto, em background e fechado; banner, Central e lista in-app; iPhone bloqueado para ouvir o som) e TR28 (troca de conta no mesmo aparelho).
 
 ## O que só o aparelho ou o TestFlight provam
 
 | Caso | Por quê |
 |---|---|
-| Push abrindo a tela certa com app fechado (B23) | `simctl push` não passa pelo APNs nem pelo cold start real |
+| Push abrindo a tela certa com app fechado (B23, B57) | `simctl push` não passa pelo APNs nem pelo cold start real |
+| Push com som e vibração (B56) | sem `aps.sound` chega muda; o simulador não mostra a diferença |
+| Push depois de sair e entrar com outra conta (B58) | token do aparelho e Central são do iPhone real |
 | Keychain após reinstall (B22) | o simulador apaga tudo no `uninstall` |
 | Modo avião e troca Wi-Fi/4G (B14, B16) | não existe no simulador |
 | Memória e jank finais (B36, B37) | o simulador usa a CPU e a RAM do Mac |
@@ -72,5 +74,6 @@ Requisitos: cabo ou Wi-Fi pareado (`xcrun devicectl list devices`), Developer Mo
 - Feedback no App Store Connect: https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-tester-feedback
 - API: https://developer.apple.com/documentation/appstoreconnectapi/beta-feedback-crash-submissions ; https://developer.apple.com/documentation/appstoreconnectapi/beta-feedback-screenshot-submissions ; release notes 4.0: https://developer.apple.com/documentation/appstoreconnectapi/app-store-connect-api-4-0-release-notes
 - Tokens: https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests
+- `aps.sound`: https://developer.apple.com/documentation/usernotifications/generating-a-remote-notification ; FCM `ApnsConfig`: https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages#ApnsConfig
 - Crash reports e Organizer: https://developer.apple.com/documentation/xcode/acquiring-crash-reports-and-diagnostic-logs ; interpretar: https://developer.apple.com/documentation/xcode/examining-the-fields-in-a-crash-report
 - Maestro em device físico (PR fechado): https://github.com/mobile-dev-inc/Maestro/pull/2856 ; agent-device: https://incubator.callstack.com/agent-device/docs/installation ; Appium: https://appium.github.io/appium-xcuitest-driver/latest/getting-started/device-setup/

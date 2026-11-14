@@ -50,7 +50,7 @@ Não há no simulador iOS. Opções: `toxic add -t timeout -a timeout=0` (equiva
 | Morte do processo | `xcrun simctl terminate <UDID> <bundle>`; reabrir | rascunho restaurado ou descartado de propósito; sem crash por estado nulo (B17) |
 | Sair da tela durante request | Toxiproxy latency 5000; navegar antes da resposta | sem warning de setState após unmount; resposta velha não sobrescreve a tela nova (B18) |
 | Reinstalar | `xcrun simctl uninstall` + `install` | token antigo no Keychain não entra em sessão inválida; `keychain reset` para o caso limpo (B22) |
-| Push com app fechado | `terminate`; `simctl push` com payload da notificação; tocar | abre a tela certa; `getLastNotificationResponse` no boot (B23) |
+| Push com app fechado | `terminate`; `simctl push` com payload da notificação; tocar | abre a tela certa; `getLastNotificationResponse` quando o usuário fica disponível (B23); sem banner no simulador, pare em 2 tentativas (`03`) |
 | Permissão negada 2x | `simctl privacy revoke`; fluxo que pede | sem loop; alternativa oferecida (B27) |
 
 ## Dados e memória

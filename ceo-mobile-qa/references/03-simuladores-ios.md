@@ -13,6 +13,14 @@ Um simulador iOS 26 ocioso usa cerca de 4 GB de RAM (258 processos, medição do
 
 Com 32 GB ou mais, dois simuladores são rotina e três cabem. A config (`maquina.ram_gb`, `simuladores_max`) decide; sem config, assuma 16 GB.
 
+### Ambiente de QA em 16 GB
+
+- Servidor local num worktree próprio (no disco externo, se houver), com banco próprio criado por script de instância, sem mexer na config do repo, e porta fora das usadas por outras sessões.
+- Suíte do servidor que usa S3 precisa do armazenamento local de pé (ex.: MinIO). Sem ele, tudo falha com `econnrefused` no setup: falso alarme, não regressão.
+- Quatro frentes em paralelo cabem (sobrou 66% livre no fim, campo): leitura de produção só leitura, pentest e estresse local, leitura de código e um simulador. Jest com `--maxWorkers=2` e `TMPDIR` no disco externo (T73).
+- Metro: mate só o seu, pelo PID da porta (T70). `pkill -f "expo start"` derruba o Metro de outras sessões.
+- Prints de depois para o PR: Metro da branch corrigida, mesmo simulador e dev client, mesmo passo do print de antes (T72). Olhe cada print antes de anexar: um deles pode mostrar a correção pela metade.
+
 ```bash
 python3 scripts/sim_session.py plan --roles admin,user --ram-gb 16
 ```
@@ -41,11 +49,11 @@ Sem `.app`: `eas build -p ios --profile preview` com `"ios": {"simulator": true}
 | Objetivo | Comando |
 |---|---|
 | Deep link | `xcrun simctl openurl <UDID> "app://class/123"` |
-| Push (sem servidor) | `xcrun simctl push <UDID> <bundle> payload.json` (payload com chave `aps`, até 4 KB) |
+| Push (sem servidor) | `xcrun simctl push <UDID> <bundle> payload.json` (payload com chave `aps`, até 4 KB). Com FCM + expo-notifications pode não aparecer: veja "Push no simulador" |
 | Negar ou dar permissão | `xcrun simctl privacy <UDID> revoke camera <bundle>`; `grant`; `reset all <bundle>` |
 | Localização em movimento | `xcrun simctl location <UDID> start --speed=15 --interval=1 37.3349,-122.0090 37.3317,-122.0307` |
 | Modo escuro | `xcrun simctl ui <UDID> appearance dark` |
-| Fonte grande | `xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large` (valores: `extra-small` a `extra-extra-extra-large`, `accessibility-medium` a `accessibility-extra-extra-extra-large`, `increment`, `decrement`) |
+| Fonte grande | `xcrun simctl ui <UDID> content_size accessibility-extra-extra-extra-large` (valores: `extra-small` a `extra-extra-extra-large`, `accessibility-medium` a `accessibility-extra-extra-extra-large`, `increment`, `decrement`). Volte com `content_size large` (B34) |
 | Contraste | `xcrun simctl ui <UDID> increase_contrast enabled` |
 | Idioma e região | `xcrun simctl launch <UDID> <bundle> -AppleLanguages "(pt-BR)" -AppleLocale pt_BR` |
 | Fuso horário | `SIMCTL_CHILD_TZ=America/Manaus xcrun simctl launch <UDID> <bundle>` (o valor gruda; reinicie o simulador para trocar) |
@@ -68,6 +76,10 @@ xcrun simctl diagnose --no-archive --output runs/diag                  # logs do
 ```
 
 Crash reports do simulador: `~/Library/Logs/DiagnosticReports/*.ips`. Abra com Console.app ou `plutil -p`.
+
+## Push no simulador
+
+`simctl push` entrega o payload direto ao app, sem APNs nem FCM. Com FCM + expo-notifications, numa rodada de campo, não apareceu banner nem item na Central. No máximo 2 tentativas; depois teste a função de destino com teste unitário (os formatos de B57) e diga ao dono que falta conferir no aparelho (`10-testflight-e-crashes.md`, tours TR27 e TR28). Som (B56), cold start real (B23) e troca de conta (B58) só o aparelho prova.
 
 ## PWA e painel web no Safari do simulador
 
@@ -101,6 +113,8 @@ O `cleanup` preserva `runs/patches/` e `runs/keep/` (clipes de até 15 s citados
 - TZ no simulador (Apple DTS): https://developer.apple.com/forums/thread/86951
 - Runtimes: https://developer.apple.com/forums/thread/773153
 - EAS simulator build: https://docs.expo.dev/build-reference/simulators/
+- expo-notifications (`PushNotificationTrigger`, `getLastNotificationResponse`): https://docs.expo.dev/versions/latest/sdk/notifications/ ; push no simulador e ambiente de 16 GB: campo, QA em app Expo + Phoenix, 2026-11
+- Jest `--maxWorkers`: https://jestjs.io/docs/cli#--maxworkersnumstring
 - argent, ferramentas: https://github.com/software-mansion/argent/blob/main/packages/docs/docs/reference/tools.mdx
 - Web Inspector no simulador: https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios
 - Input de data no iOS (min-width estimado): https://github.com/WebKit/WebKit/blob/main/Source/WebCore/rendering/ios/RenderThemeIOS.mm ; https://bugs.webkit.org/show_bug.cgi?id=301648

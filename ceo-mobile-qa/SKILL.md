@@ -32,7 +32,7 @@ Não use para: revisar código sem rodar (`ceo-code-review`), opinar sobre UX (`
 ```bash
 python3 scripts/map_flows.py <mobile>                 # telas, ações, estados, matriz de casos
 python3 scripts/map_realtime.py <mobile> <server>     # só servidor Phoenix: eventos pareados e gaps entre app e servidor
-python3 scripts/search.py "<sintoma>"                 # bugs.csv (50), recipes.csv (66), tours.csv (26)
+python3 scripts/search.py "<sintoma>"                 # bugs.csv (60), recipes.csv (73), tours.csv (28)
 ```
 
 ### 3. Ambiente

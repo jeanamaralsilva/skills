@@ -29,7 +29,7 @@ Um bug com patch só no servidor e o app ainda bloqueando a ação não está co
 
 Vale quando o repo é seu (`read_only: false`). Em read-only, para no patch e no teste.
 
-1. **Branch** por bug, nos repos que a correção toca: `fix/<slug>` com o mesmo nome nos dois.
+1. **Branch** por bug, nos repos que a correção toca: `fix/<slug>` com o mesmo nome nos dois. Um `git worktree` por tarefa (no disco externo, se houver); depois do merge, remova o worktree e a branch local e remota. `git branch -d` falha quando o upstream foi apagado: confira `git merge-base --is-ancestor <branch> origin/main` e só então use `-D`. No zsh, `$VAR` com lista não é quebrado em palavras: passe por `xargs`.
 2. **Teste implementado** junto do patch, no lugar certo da suíte (não em `test/ceo/`): o teste que reproduz falha antes e passa depois. Testes que dependem de decisão pendente ficam em `test/ceo/` fora do git, com o motivo.
 3. **Revisão contra tudo**, nesta ordem, antes de abrir PR:
    - suíte inteira do repo (`mix test`, `npm test`), não só o arquivo novo;
