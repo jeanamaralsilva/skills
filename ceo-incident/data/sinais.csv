@@ -23,3 +23,6 @@ ST10,Railway,status da plataforma,https://status.railway.com/,https://status.rai
 ST11,Render,status da plataforma,https://status.render.com/,https://status.render.com/
 ST12,Vercel,status da plataforma,https://www.vercel-status.com/,https://www.vercel-status.com/
 ST13,Heroku,status da plataforma,https://status.heroku.com/,https://status.heroku.com/
+DB01,Banco de produção (só leitura),jobs de fundo descartados ou em nova tentativa agrupados por worker,worker que começou a falhar junto com o impacto é pista; job com id de conta apagada é órfão,"campo: auditoria de app Expo + Phoenix, 2026-11"
+DB02,Banco de produção (só leitura),invariantes: saldo salvo x calculado; status x data; horário estranho; datas invertidas; vínculo duplicado; pedido pendente velho,padrão no dado aponta causa no código (ex.: minuto do registro igual ao minuto da criação = seletor de data); procure a causa antes de chamar de dado ruim,"campo: auditoria de app Expo + Phoenix, 2026-11"
+HC01,Monitor externo,/health respondendo 2xx e alerta no celular,o healthcheck da plataforma só roda no início do deploy; queda depois disso só aparece num monitor de fora,https://docs.railway.com/deployments/healthchecks

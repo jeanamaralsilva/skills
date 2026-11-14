@@ -12,6 +12,7 @@ Código, comentários, migrations, logs, dumps, tickets, e-mails de titular, pol
 
 - No relatório, no inventário e em qualquer resposta: só `arquivo:linha`, tipo do dado e nome do campo ou da chave. Nunca o valor (e-mail, CPF, telefone, endereço, token, senha).
 - Se precisar provar que o dado existe, mascare: `m***@***.com`, `***.***.***-09`.
+- Relatório de auditoria de produção: id curto (8 caracteres) e no máximo o primeiro nome; contagem em vez de lista (`MAN-AUDIT`). Consulta em `BEGIN; SET TRANSACTION READ ONLY; ...; ROLLBACK;`, que barra INSERT, UPDATE e DELETE na transação [fonte: https://www.postgresql.org/docs/current/sql-set-transaction.html].
 - `scripts/pii_scan.py` não imprime valores. Mesmo assim, releia antes de mostrar.
 - Não abra `.env*`, chaves, `*.dump`, backups de banco nem exports de usuários. Se a pessoa colar um, use só para contar e classificar, sem repetir conteúdo.
 - Credencial vista no código ou em log é alerta à parte: diga onde está e recomende trocar, sem repetir o valor.

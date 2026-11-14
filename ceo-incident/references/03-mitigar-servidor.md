@@ -16,6 +16,8 @@ Nenhum comando abaixo foi rodado contra produção pela skill. Confira a versão
 - Voltar: painel, Service, Deployments, menu do deployment anterior, Rollback. Restaura imagem e variáveis; deploys fora da retenção do plano não oferecem a opção [fonte: https://docs.railway.com/deployments/deployment-actions].
 - `railway redeploy` refaz o atual; não é rollback [fonte: https://docs.railway.com/cli/redeploy].
 - Sem fonte oficial verificada para rollback pela CLI: use o painel.
+- Webhook do git não disparou: `railway up` sobe a pasta atual, não o commit; rode de um worktree limpo no commit bom [fonte: https://docs.railway.com/cli/up].
+- Backup, restore, healthcheck, pre-deploy, drenagem e reinício: `references/11-contingencia-servidor.md`.
 
 ## Render
 

@@ -40,5 +40,6 @@ Regras:
 - MMKV com `encryptionKey`: a chave vem do SecureStore, nunca fixa no código [fonte: https://raw.githubusercontent.com/mrousavy/react-native-mmkv/main/README.md].
 - Valor grande no SecureStore: algumas versões do iOS recusavam acima de ~2048 bytes; trate o erro [fonte: https://docs.expo.dev/versions/latest/sdk/securestore/].
 - No iOS, item do Keychain pode sobreviver à desinstalação; no Android some. Na exclusão de conta e no logout, apague explicitamente [fonte: https://docs.expo.dev/versions/latest/sdk/securestore/].
+- Logout também limpa push token, Central de notificações e último toque, senão a próxima conta no aparelho vê conteúdo da anterior (`03-direitos-do-titular.md`, "No logout").
 - Backup do Android: com Auto Backup padrão, o Expo exclui o SecureStore do backup; com backup customizado, exclua à mão [fonte: https://docs.expo.dev/versions/latest/sdk/securestore/].
 - Perfil inteiro em cache (`PRV-ARM2`, P2): guarde só o que a tela precisa offline e limpe no logout.

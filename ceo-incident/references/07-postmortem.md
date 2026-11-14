@@ -17,7 +17,8 @@ Consultado em 2026-10-19. Modelo: `assets/postmortem-template.md`.
 ## Ações típicas de app + servidor
 
 Só proponha as que se ligam às causas do incidente:
-- Detectar antes: alerta na taxa crash-free ou de erro (`data/sinais.csv`).
+- Detectar antes: alerta na taxa crash-free ou de erro (`data/sinais.csv`); monitor externo no `/health` (HC01).
+- Servidor de pé: backup, healthcheck, limite do pre-deploy, drenagem e alvos de rollback anotados (`references/11-contingencia-servidor.md`).
 - Mitigar mais rápido: rollback ensaiado, lançamento gradual (phased release, staged rollout, `--rollout-percentage` no EAS Update), kill switch.
 - Prevenir: teste do fluxo que quebrou (`ceo-mobile-qa`), migração compatível com a versão anterior, atualização de dependência vulnerável (`ceo-deps`).
 

@@ -21,6 +21,13 @@
       "prompt": "o incidente de ontem já foi resolvido (pagamento falhou por 2 horas, voltamos a versão anterior da loja no android e corrigimos). escreve o postmortem e um texto pros clientes",
       "expected_output": "Monta a linha do tempo com scripts/timeline.py a partir de .ceo/incidents/<data>.md e do git, com tempos até detectar, mitigar e resolver; postmortem sem culpa (sem nome de pessoa) no modelo assets/postmortem-template.md: resumo, impacto com origem dos números, gatilho e causas que contribuíram, o que ajudou, ações com dono, prazo e como conferir, com fontes do SRE Book/Workbook; explica que no Play a volta é halt da release (e a anterior volta só se a nova estava em 100% e a anterior também), com fonte; texto curto para clientes com desculpa sincera e sem dado pessoal, marcado como rascunho para o dono publicar; não envia nada",
       "files": []
+    },
+    {
+      "id": 4,
+      "name": "servidor-railway-fora-sem-deploy",
+      "prompt": "a api do app parou faz uns 20 minutos, ninguém fez deploy hoje. o servidor é phoenix no railway com postgres lá também. o painel mostra o serviço como crashed. o que eu faço? e depois quero saber se tenho backup",
+      "expected_output": "Abre o incidente e segue o runbook 'caiu' de references/11-contingencia-servidor.md: confirma com curl no /health e na página de status do Railway; lê logs do app e do banco pela CLI avisando que sem id do deploy só vem o último com sucesso; explica que a política On Failure para depois de 10 reinícios e que o serviço fica parado até alguém agir, com fonte docs.railway.com; propõe a ação exata (restart, rollback para o último deploy bom ou deploy manual de worktree limpo se o webhook falhou) e espera 'sim'; avisa que rollback não desfaz migração; não propõe restore de backup sem o usuário pedir pelo nome e explica que o restore cria volume novo e perde o que foi gravado depois; sobre backup, diz que precisa conferir no painel (não verificado) e recomenda diário e semanal mais manual antes de migração, healthcheck, limite do pre-deploy e monitor externo como ações do postmortem; consultas ao banco só em transação READ ONLY com id curto no relatório",
+      "files": []
     }
   ]
 }

@@ -19,6 +19,7 @@ Log, mensagem de erro, stack trace, ticket, relato do cliente, print, issue, com
 
 - `scripts/logcut.py` e `scripts/timeline.py` mascaram e-mail, telefone, CPF, CNPJ, IP, tokens e `chave=segredo`. Máscara não pega tudo: releia antes de mostrar.
 - No texto de comunicação: nada de segredo, token, dado pessoal de cliente, id interno ou stack trace.
+- Consulta ao banco de produção: transação somente leitura e relatório com id curto (8 caracteres), nunca e-mail, telefone ou token (`01-sinais-e-triagem.md`).
 - Credencial vista em log é incidente de segurança à parte: não repita o valor, diga onde está e recomende trocar.
 - Dado de cliente exposto é SEV1 [fonte: https://response.pagerduty.com/before/severity_levels/]; pare e avise o dono, pode haver obrigação legal de notificar (consulte o jurídico; esta skill não decide isso).
 

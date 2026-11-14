@@ -25,6 +25,6 @@ Curto, de dono técnico para dono do negócio. Modelo: `assets/report-template.m
 
 - Até 350 palavras. Sem metodologia, sem lista de comandos rodados.
 - Regra, prazo e multa sempre com `[fonte: url]`. Se a consulta tiver mais de 3 meses, reabra a fonte antes de afirmar.
-- Nunca valor de dado pessoal ou segredo; só tipo e `arquivo:linha`.
+- Nunca valor de dado pessoal ou segredo; só tipo e `arquivo:linha`. Registro de banco: id curto (8 caracteres).
 - Sem juridiquês. Sem "você está em conformidade": a skill não dá parecer jurídico.
 - Erro e risco de segurança (credencial no repo, dado exposto) vão completos.

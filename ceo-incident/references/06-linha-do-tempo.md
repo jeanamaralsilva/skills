@@ -14,7 +14,9 @@ O documento vivo do incidente é a principal responsabilidade de quem comanda [f
 - 14:25 mitigado: rollback do servidor para o deploy anterior
 ```
 
-Tipos: inicio, detectado, declarado, comunicado, decisao, mitigado, deploy, ota, loja, resolvido, nota. Linha só com hora usa a data do nome do arquivo. Nunca cole dado pessoal ou segredo: descreva ("e-mail do cliente", "token do serviço").
+Tipos: inicio, detectado, declarado, comunicado, decisao, mitigado, deploy, ota, loja, resolvido, nota.
+
+Antes de subir servidor ou OTA, anote os alvos de rollback como `nota:`: id do deploy anterior do servidor e grupo da OTA anterior. No meio do incidente, ninguém procura id. Linha só com hora usa a data do nome do arquivo. Nunca cole dado pessoal ou segredo: descreva ("e-mail do cliente", "token do serviço").
 
 ## Montar
 
