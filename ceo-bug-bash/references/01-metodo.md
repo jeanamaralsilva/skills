@@ -25,10 +25,13 @@ Structure, Function, Data, Interfaces, Platform, Operations, Time. Em cada miss�
 ## Oráculos FEW HICCUPPS (como saber que é bug)
 Familiar (padrão conhecido), Explainability (ninguém explica), World (impossível no mundo real), History (era diferente antes), Image (parece amador), Comparable (WhatsApp/Agenda do iOS fazem diferente), Claims (contradiz PR, termo, texto da loja), User expectations, Product (inconsistente consigo mesmo), Purpose, Statutes (LGPD, HIG, WCAG).
 Todo bug cita o oráculo. Oráculos em conflito: mostre o conflito ao CEO.
+Exemplos que renderam: Comparable (iniciais do avatar com as 2 primeiras letras do nome, quando Contatos e WhatsApp usam nome e sobrenome), Claims ("código de 6 dígitos" para um código com letras), World (horário salvo igual ao minuto em que o registro foi criado).
 
 ## RIMGEA antes de reportar
 Replicar (2 vezes), Isolar (menos passos), Maximizar (pior consequência possível), Generalizar (onde mais acontece: outra tela, outro papel), Externalizar (quem sofre), dizer de forma neutra.
 Intermitente: reporte com a frequência ("1 em 5") como observação.
+Achado só por leitura de código: abra a função chamada antes de acusar (`{:ok, _} =` numa função que sempre devolve `:ok` não quebra). No relatório, separe "confirmado por reprodução", "confirmado por leitura" e "suspeita".
+Relato do cliente ambíguo ("clico na notificação e não vai"): peça o print antes de corrigir. Pode ser a lista de notificações dentro do app, não a push.
 
 ## Siga o dado
 Criou na tela A: aparece em B, C e no servidor? Editou: todos refletem? Apagou: some de todos e não deixa órfão? Duplo toque: conte no banco.

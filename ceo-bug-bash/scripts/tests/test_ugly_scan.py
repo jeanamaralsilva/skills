@@ -49,3 +49,34 @@ def test_fake_input_and_plus_that_adds_blank_row(tmp_path):
     result = run(str(tmp_path))
     assert "fake-input" in result.stdout and "src/Locked.tsx" not in result.stdout
     assert "append-empty-row" in result.stdout and "src/Courses.tsx:6" in result.stdout
+
+
+def test_initials_from_first_two_letters_flagged_word_by_word_is_not(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Avatar.tsx").write_text("const initials = name.slice(0, 2).toUpperCase();\n")
+    (tmp_path / "src" / "Ok.tsx").write_text(
+        'const initials = name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();\n')
+    result = run(str(tmp_path))
+    assert "initials-first-two-letters" in result.stdout
+    assert "src/Avatar.tsx:1" in result.stdout and "src/Ok.tsx" not in result.stdout
+
+
+def test_date_field_nullish_fallback_flagged_or_fallback_is_not(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Picker.tsx").write_text("<DateTimePicker value={value ?? new Date()} />\n")
+    (tmp_path / "src" / "Ok.tsx").write_text(
+        "<DateTimePicker value={value || new Date()} />\nconst d = createdAt ?? new Date();\n")
+    result = run(str(tmp_path))
+    assert "date-fallback-nullish" in result.stdout
+    assert "src/Picker.tsx:1" in result.stdout and "src/Ok.tsx" not in result.stdout
+
+
+def test_plural_after_nao_in_accessibility_label(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Bell.tsx").write_text("<Pressable accessibilityLabel={`${count} não lidas`} />\n")
+    (tmp_path / "src" / "Ok.tsx").write_text(
+        "<Pressable accessibilityLabel={`${count} ${count === 1 ? 'não lida' : 'não lidas'}`} />\n"
+        "<Text>{`${data} às 10h`}</Text>\n")
+    result = run(str(tmp_path))
+    assert "plural-fixed" in result.stdout
+    assert "src/Bell.tsx:1" in result.stdout and "src/Ok.tsx" not in result.stdout

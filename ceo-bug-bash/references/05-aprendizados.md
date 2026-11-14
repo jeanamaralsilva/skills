@@ -22,7 +22,7 @@ Formato: `- [AAAA-MM-DD] padrão → onde procurar da próxima vez (evidência)`
 
 ## Onde este app costuma quebrar
 
-- [2026-10-17] Texto legal (política/termos) descrevendo função desligada por flag (mapa, aula avulsa, localização) e fornecedor com finalidade errada (PostHog como "erros") → a cada flag ou SDK novo, grep da política por cada função e fornecedor; teste de controller que falha se a página citar função desligada.
+- [2026-10-17] Texto legal (política/termos) descrevendo função desligada por flag (mapa, agendamento avulso, localização) e fornecedor com finalidade errada (PostHog como "erros") → a cada flag ou SDK novo, grep da política por cada função e fornecedor; teste de controller que falha se a página citar função desligada.
 - [2026-10-17] PR antigo que parece ter diff mas já está na main: `git diff main...branch` usa a base velha → antes de mergear PR parado, merge num worktree a partir de origin/main e `git diff origin/main` (vazio = fechar).
 
 - [2026-10-17] Decisão tomada antes do lock (renovação x primeiro contrato lida fora da transação travada) → em todo job que gera N itens, aceite dois registros do mesmo dono ao mesmo tempo (xargs -P) e compare com a execução em sequência.

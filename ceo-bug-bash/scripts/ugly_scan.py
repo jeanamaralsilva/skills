@@ -30,7 +30,8 @@ RULES = [
      re.compile(r">\s*(Loading|Error|Cancel|Submit|Save|Delete|Retry|Something went wrong|No data)\.{0,3}\s*<|"
                 r"(title|label|placeholder|message|text)\s*[:=]\s*[\"'](Loading|Error|Cancel|Submit|Save|Delete|Retry)[\"']")),
     ("plural-fixed", "baixa", "Plural fixo com número em template ('1 itens', '1 dias')",
-     re.compile(r"`[^`\n]*\$\{[^}]+\}\s+(?!(?:" + "|".join(PLURAL_STOPWORDS) + r")\b)[a-zà-ú]{2,}s\b")),
+     # "não" opcional: "1 não lidas" num accessibilityLabel só aparece no VoiceOver
+     re.compile(r"`[^`\n]*\$\{[^}]+\}\s+(?:não\s+)?(?!(?:" + "|".join(PLURAL_STOPWORDS) + r")\b)[a-zà-ú]{2,}s\b")),
     ("missing-accent", "baixa", "Palavra sem acento em texto visível",
      re.compile(r"[\"'`>][^\"'`<\n]*\b(Nao|nao|possivel|Voce|voce|sessao|Sessao|Endereco|endereco|ate|tambem|numero|Numero|codigo|Codigo|horario|Horario|proxima|Proxima|historico|Historico|configuracoes|Configuracoes|informacoes)\b[^\"'`<\n]*[\"'`<]")),
     ("raw-null-ui", "alta", "undefined/null/NaN/Invalid date podem vazar em template",
@@ -41,6 +42,12 @@ RULES = [
      re.compile(r"toFixed\(1\)\}\s*(km|kg|m)\b")),
     ("append-empty-row", "media", "'+' que cria linha vazia em vez de adicionar o que foi digitado",
      re.compile(r"\bappend\w*\(\s*\{\s*\w+:\s*[\"']{2}\s*\}\s*\)")),
+    ("initials-first-two-letters", "baixa",
+     "Iniciais com as 2 primeiras letras do nome ('JO' em vez de 'JS'): use primeiro e último nome",
+     re.compile(r"\.(slice|substring)\(0,\s*2\)\.toUpperCase\(\)")),
+    ("date-fallback-nullish", "media",
+     "Fallback com ?? em campo de data: '' não é nullish, o seletor abre em data inválida e grava a hora do relógio",
+     re.compile(r"\b(value|\w*[dD]ate|\w*[tT]ime)\s*\?\?\s*new Date\(\)")),
     ("case-sensitive-error-map", "media", "Mapa de erro do servidor com chave em inglês: compare sem maiúsculas",
      re.compile(r"[\"'](Not found|Internal server error|Unauthorized|Bad request)[\"']\s*:")),
 ]
@@ -108,6 +115,9 @@ def scan(root: Path):
                 continue
             for rid, sev, desc, rx in RULES:
                 if rid == "plural-fixed" and re.search(r"(===|==|>|<)\s*1\b|plural", line):
+                    continue
+                # split/join na linha: já monta as iniciais palavra por palavra
+                if rid == "initials-first-two-letters" and re.search(r"\b(split|join)\(", line):
                     continue
                 if rx.search(line):
                     hits.append({"rule": rid, "sev": sev, "desc": desc,
